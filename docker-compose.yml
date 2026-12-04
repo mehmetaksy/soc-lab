@@ -104,6 +104,45 @@ services:
     networks:
       - lab_net
 
+  victim:
+    build:
+      context: ./victim
+      args:
+        WAZUH_VERSION: ${WAZUH_VERSION}
+    hostname: victim
+    restart: unless-stopped
+    environment:
+      - LAB_SSH_USER=${LAB_SSH_USER}
+      - LAB_SSH_PASSWORD=${LAB_SSH_PASSWORD}
+    depends_on:
+      - wazuh.manager
+    networks:
+      - lab_net
+
+  attacker:
+    build: ./attacker
+    hostname: attacker
+    restart: unless-stopped
+    environment:
+      - LAB_SSH_USER=${LAB_SSH_USER}
+      - LAB_SSH_PASSWORD=${LAB_SSH_PASSWORD}
+    volumes:
+      - ./attacks:/attacks:ro
+    networks:
+      - lab_net
+
+  workstation:
+    build: ./workstation
+    hostname: workstation
+    restart: unless-stopped
+    environment:
+      - LAB_SSH_USER=${LAB_SSH_USER}
+      - LAB_SSH_PASSWORD=${LAB_SSH_PASSWORD}
+    volumes:
+      - ./attacks:/attacks:ro
+    networks:
+      - lab_net
+
   gateway:
     build: ./gateway
     restart: unless-stopped

@@ -1,0 +1,9 @@
+# Lab sshd: password logins are allowed on purpose (scenario 2 brute-forces them).
+Port 22
+PermitRootLogin no
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+UsePAM yes
+SyslogFacility AUTH
+LogLevel INFO
+Subsystem sftp /usr/lib/openssh/sftp-server

@@ -5,6 +5,9 @@ import subprocess
 import pytest
 import requests
 
+from lab import now_utc, run_attack
+from wazuh_client import search_alerts
+
 
 def test_indexer_is_up(indexer_auth: tuple[str, str]) -> None:
     r = requests.get("https://127.0.0.1:9200/_cluster/health", auth=indexer_auth, verify=False, timeout=10)
@@ -34,3 +37,10 @@ def test_lab_services_have_no_internet(service: str) -> None:
 
 def test_manager_has_internet_for_enrichment() -> None:
     assert _can_reach_internet("wazuh.manager")
+
+
+def test_ssh_login_is_ingested() -> None:
+    since = now_utc()
+    run_attack("00-ssh-login.sh")
+    alerts = search_alerts("5715", since)
+    assert alerts and alerts[0]["agent"]["name"] == "victim"

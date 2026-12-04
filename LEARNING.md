@@ -19,3 +19,19 @@
 - Masquerade'i kapatmak Docker Desktop'ta işe yaramadı (NAT, Docker'ın sanal makinesinde yapılıyor). Bunu da test yakaladı.
 - Çözüm: Indexer ve Dashboard yalnızca internal ağda; host'a açılan iki port küçük bir `gateway` (socat) container'ı üzerinden iletiliyor.
 - Kısıt artık testle korunuyor: `test_lab_services_have_no_internet`.
+
+## Task 2: Victim, agent ve ilk alarm
+
+### Agent kaydı: "Duplicate agent name" (🤖, 2026-12-04)
+- Victim container'ı yeniden oluşturulunca agent aynı adla ("victim") tekrar kayıt olmak istiyor; manager eski kayıt hâlâ bağlı göründüğü için reddediyor.
+- Çözüm: manager'da `<auth><force>` ile `disconnected_time enabled="no"`: aynı isimli yeni kayıt, eskisinin durumuna bakmadan onun yerine geçer. Lab için uygun; üretimde ele geçirilmiş bir makinenin başka bir agent'ın yerine geçmesine izin vereceği için dikkatli kullanılır.
+
+### Tek dosya bind mount tuzağı (🤖)
+- Docker'da tek bir dosyayı mount edip host'ta `sed -i` gibi dosyayı *yeniden yazan* bir araçla düzenlersen, container eski dosyayı görmeye devam eder (mount eski inode'a bağlı).
+- Wazuh manager config'i yalnızca container ilk oluşturulurken kopyalıyor. Config değişince: `docker compose up -d --force-recreate wazuh.manager`.
+
+### Agent'ın ilk açılışta yeniden yüklenmesi: yarış durumu (🤖)
+- İlk kayıttan sonra agent, manager'dan paylaşılan config'i (`merged.mg`) alıp kendini yeniden yüklüyor; log okuyucu `auth.log`'u **sondan** açıyor. Bu arada yazılan satırlar hiç gönderilmiyor.
+- Belirti: Test, sadece lab yeni kurulduğunda başarısız oluyordu (flaky).
+- Çözüm: `victim/agent-ready.sh`: "`merged.mg` var ve log okuyucu ondan sonra başladı" koşulu. `make up` bunu bekliyor.
+- Ders: SIEM'de "agent bağlandı" ≠ "loglar toplanıyor". Tespit testleri hazır olma koşulunu açıkça beklemeli.
