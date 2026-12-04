@@ -1,0 +1,16 @@
+# Lab secrets (copy .env.example to .env)
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated Wazuh certificates
+wazuh/config/wazuh_indexer_ssl_certs/*.pem
+wazuh/config/wazuh_indexer_ssl_certs/*.key
+
+# Local tooling
+.superpowers/
+.DS_Store

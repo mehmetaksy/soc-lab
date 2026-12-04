@@ -1,0 +1,23 @@
+CERTS := wazuh/config/wazuh_indexer_ssl_certs/root-ca.pem
+
+.PHONY: up down certs test-pipeline
+
+## Start the lab and wait until the indexer and dashboard are ready.
+up: .env $(CERTS)
+	docker compose up -d --build
+	./scripts/wait-healthy.sh
+
+## Stop the lab (data volumes are kept; use `docker compose down -v` to wipe them).
+down:
+	docker compose down
+
+## Generate the lab's self-signed TLS certificates (once).
+certs: $(CERTS)
+$(CERTS):
+	docker compose -f wazuh/generate-indexer-certs.yml run --rm generator
+
+.env:
+	@echo "Missing .env -- run: cp .env.example .env" >&2; exit 1
+
+test-pipeline:
+	.venv/bin/pytest tests/test_pipeline.py -v
