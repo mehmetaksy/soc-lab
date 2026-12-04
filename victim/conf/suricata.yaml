@@ -1,0 +1,53 @@
+%YAML 1.1
+---
+# Minimal Suricata 7 config for the lab victim. Watches eth0 and writes alerts
+# to eve.json, which the Wazuh agent reads. Rules come from suricata-update
+# (ET Open), fetched at image build time into /var/lib/suricata/rules.
+vars:
+  address-groups:
+    HOME_NET: "[172.16.0.0/12]"      # Docker's default bridge range (the lab network)
+    EXTERNAL_NET: "any"
+  port-groups:
+    HTTP_PORTS: "80"
+
+default-log-dir: /var/log/suricata
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert:
+            metadata: yes
+        - stats:
+            totals: yes
+
+af-packet:
+  - interface: eth0
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+
+default-rule-path: /var/lib/suricata/rules
+rule-files:
+  - suricata.rules
+
+logging:
+  default-log-level: notice
+  outputs:
+    - console:
+        enabled: yes
+    - file:                          # daemon mode (-D) requires a file log target
+        enabled: yes
+        level: info
+        filename: /var/log/suricata/suricata.log
+
+app-layer:
+  protocols:
+    http:
+      enabled: yes
+    tls:
+      enabled: yes
+    ssh:
+      enabled: yes

@@ -26,6 +26,12 @@ gunicorn --daemon --bind 127.0.0.1:8000 --workers 2 --user www-data --group www-
   --access-logfile /var/log/gunicorn-access.log --error-logfile /var/log/gunicorn-error.log \
   'app:create_app()'
 
+mkdir -p /var/log/suricata
+touch /var/log/suricata/eve.json
+# Suricata sniffs eth0; needs NET_ADMIN/NET_RAW (granted in docker-compose.yml).
+suricata -D -c /etc/suricata/suricata.yaml -i eth0 >/var/log/suricata/stdout.log 2>&1 || \
+  echo "WARN: suricata failed to start (see /var/log/suricata/stdout.log)"
+
 touch /var/log/auth.log
 chown syslog:adm /var/log/auth.log
 rsyslogd

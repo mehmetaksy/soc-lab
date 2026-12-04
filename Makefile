@@ -1,6 +1,6 @@
 CERTS := wazuh/config/wazuh_indexer_ssl_certs/root-ca.pem
 
-.PHONY: up up-hardened down certs test-pipeline
+.PHONY: up up-hardened down certs test-pipeline test-detections lint-sigma
 
 ## Start the lab and wait until the indexer and dashboard are ready.
 up: .env $(CERTS)
@@ -26,3 +26,13 @@ $(CERTS):
 
 test-pipeline:
 	.venv/bin/pytest tests/test_pipeline.py -v
+
+## Run the attack->detection scenario tests (lab must be up).
+test-detections:
+	.venv/bin/pytest tests/test_detections.py -v
+
+## Check the Sigma rules parse and validate.
+## SSL_CERT_FILE points sigma's MITRE ATT&CK validator at certifi's CA bundle
+## (macOS Python has no system bundle); the validator needs network access.
+lint-sigma:
+	SSL_CERT_FILE="$$(.venv/bin/python -c 'import certifi;print(certifi.where())')" .venv/bin/sigma check rules/sigma

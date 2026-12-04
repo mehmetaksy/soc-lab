@@ -46,3 +46,23 @@
 
 ### Tek bind mount + yeniden yazan editör (tekrar)
 - `app/` artık imaja COPY ile giriyor (bind mount değil). Build context repo köküne alındı; `.dockerignore` testleri ve sertifikaları imaj dışında tutuyor.
+
+## Task 4: Suricata ve Senaryo 1 (keşif)
+
+### En büyük tuzak: Wazuh kural dosyası yükleme sırası (🤖/🐞, 2026-12-05)
+- **Belirti:** Özel kuralım 100110, built-in Suricata kuralı 86601'e (`if_matched_sid`/`if_sid`) referans verince "Signature ID '86601' was not found" uyarısıyla yok sayıldı. Oysa 86601 çalışma zamanında tetikleniyordu (logtest doğruladı).
+- **Kök neden:** Wazuh kural dosyalarını **dosya adına göre** yüklüyor. Dosyam `01-recon.xml`, built-in `0475-suricata_rules.xml`'den önce ("01" < "0475") yükleniyordu; o an 86601 henüz tanımlı değildi. `if_sid`/`if_matched_sid` yalnızca daha önce yüklenmiş kurallara referans verebilir.
+- **Çözüm:** Dosyayı `9901-recon.xml` olarak adlandırdım (built-in'ler 0999'a kadar; 99xx hepsinden sonra yükleniyor). Gelecek senaryolar: 9902, 9903, 9904.
+- **Ders:** Built-in bir kurala zincirlenen özel Wazuh kuralları, o built-in'den sonra yüklenecek bir dosya adıyla konmalı.
+
+### Korelasyon kuralı tasarımı
+- Tek Suricata alarmı eyleme değmez; `frequency`/`timeframe` ile aynı `src_ip`'ten (`same_field`) gelen alarmlar birleştirilerek "tarama" tespiti yapıldı (kural 100110, T1046).
+- Temel kural 100111, 86601'in çocuğu; korelasyon kuralı kendi SID'ime (100111) referans veriyor.
+
+### Suricata daemon modu + log (🐞)
+- `suricata -D` yalnızca console log ile başlamıyor ("no logging compatible with daemon mode"). Çözüm: suricata.yaml'a `file` log çıktısı eklemek.
+- hugepages hataları ARM/Docker'da zararsız; Suricata yine de paketleri işliyor.
+
+### sigma check ve MITRE verisi (🐞)
+- `sigma check` MITRE ATT&CK verisini HTTPS ile indiriyor; macOS Python'da sistem CA paketi yok → `CERTIFICATE_VERIFY_FAILED`. Çözüm: `SSL_CERT_FILE`'ı certifi paketine yönlendirmek (Makefile `lint-sigma`).
+- Eski `count() by` agregasyon sözdizimi kaldırılmış; modern Sigma `correlation` (event_count) kullanılıyor.

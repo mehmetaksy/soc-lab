@@ -1,0 +1,28 @@
+<!--
+  Scenario 1 — network reconnaissance (port/service scan).
+  Self-contained: a base rule tags every Suricata IDS alert, and a frequency
+  rule fires when many of them share one source IP in a short window (= a scan).
+  IDs use the lab range 1001N0 (N=1). MITRE T1046.
+-->
+<group name="soc_lab,recon,">
+
+  <!-- Base: child of Suricata's alert rule (86601). Firing as a child lets the
+       frequency rule below reference our own SID. -->
+  <rule id="100111" level="2">
+    <if_sid>86601</if_sid>
+    <description>Suricata IDS alert (lab base rule)</description>
+    <group>ids,suricata,</group>
+  </rule>
+
+  <!-- Correlation: many base alerts from the SAME source IP = a scan. -->
+  <rule id="100110" level="10" frequency="6" timeframe="120">
+    <if_matched_sid>100111</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <description>Network scan: many Suricata alerts from one source in a short window</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,attack,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,41 @@
+title: Suricata IDS alert
+id: 7f3a1c2e-0d41-4e8b-9a77-1c0e5b2a0001
+status: experimental
+description: Base rule matching any Suricata IDS alert (used by the recon correlation).
+references:
+  - https://attack.mitre.org/techniques/T1046/
+author: Mehmet Izzet Aksoy
+date: 2026/12/05
+logsource:
+  product: suricata
+  category: ids
+detection:
+  selection:
+    event_type: alert
+  condition: selection
+falsepositives:
+  - Authorized vulnerability scanning
+level: low
+tags:
+  - attack.discovery
+  - attack.t1046
+---
+title: Network reconnaissance - many IDS alerts from one source
+id: 7f3a1c2e-0d41-4e8b-9a77-1c0e5b2a0002
+status: experimental
+description: >
+  A port/service scan: a burst of Suricata alerts from a single source IP in a
+  short window. Parallel to Wazuh rule 100110.
+correlation:
+  type: event_count
+  rules:
+    - 7f3a1c2e-0d41-4e8b-9a77-1c0e5b2a0001
+  group-by:
+    - src_ip
+  timespan: 2m
+  condition:
+    gte: 6
+level: high
+tags:
+  - attack.discovery
+  - attack.t1046
