@@ -1,0 +1,8 @@
+.git
+.venv
+.superpowers
+**/__pycache__
+**/.pytest_cache
+app/tests
+wazuh/config/wazuh_indexer_ssl_certs
+.env

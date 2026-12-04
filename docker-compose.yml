@@ -106,7 +106,8 @@ services:
 
   victim:
     build:
-      context: ./victim
+      context: .
+      dockerfile: victim/Dockerfile
       args:
         WAZUH_VERSION: ${WAZUH_VERSION}
     hostname: victim
@@ -114,6 +115,8 @@ services:
     environment:
       - LAB_SSH_USER=${LAB_SSH_USER}
       - LAB_SSH_PASSWORD=${LAB_SSH_PASSWORD}
+      - APP_ADMIN_PASSWORD=${APP_ADMIN_PASSWORD}
+      - HARDENED=${HARDENED:-0}
     depends_on:
       - wazuh.manager
     networks:

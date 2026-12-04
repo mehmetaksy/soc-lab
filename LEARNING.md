@@ -35,3 +35,14 @@
 - Belirti: Test, sadece lab yeni kurulduğunda başarısız oluyordu (flaky).
 - Çözüm: `victim/agent-ready.sh`: "`merged.mg` var ve log okuyucu ondan sonra başladı" koşulu. `make up` bunu bekliyor.
 - Ders: SIEM'de "agent bağlandı" ≠ "loglar toplanıyor". Tespit testleri hazır olma koşulunu açıkça beklemeli.
+
+## Task 3: Zafiyetli Flask uygulaması
+
+### İki zafiyet, tek bayrak (🤖, 2026-12-05)
+- **SQL injection (A03):** Zafiyetli modda login sorgusu f-string ile kuruluyor; `admin' --` parola kontrolünü yorum satırına çeviriyor. Hardened modda `?` placeholder'lı parametreli sorgu kullanılıyor — sürücü SQL'i ve veriyi ayrı gönderdiği için girdi sorgunun yapısını değiştiremiyor.
+- **Kontrolsüz dosya yükleme + web shell (A04):** Zafiyetli modda uygulama her uzantıyı kabul ediyor, nginx de `/uploads/` altındaki `.php` dosyalarını php-fpm'e iletiyor (kasıtlı yanlış yapılandırma). İkisi birleşince yüklenen bir PHP dosyası çalışıyor. Hardened modda allowlist (`png,jpg,jpeg,gif,pdf`) + nginx `^~ /uploads/` ile php hiç çalıştırılmıyor.
+- **Neden blacklist değil allowlist:** Blacklist eksik kalır (`.phtml`, `.php5`, `shell.png.php`, büyük harf `.PHP`). Allowlist yalnızca bilinen-iyi uzantılara izin verir; `test_hardened_allowlist_resists_tricks` bu varyantları kontrol ediyor.
+- **Doğrulama (silah kurmadan):** Web shell yerine yalnızca sabit metin yazan zararsız bir PHP dosyasıyla nginx davranışı kanıtlandı — zafiyetli mod çalıştırdı, hardened mod ham sundu.
+
+### Tek bind mount + yeniden yazan editör (tekrar)
+- `app/` artık imaja COPY ile giriyor (bind mount değil). Build context repo köküne alındı; `.dockerignore` testleri ve sertifikaları imaj dışında tutuyor.

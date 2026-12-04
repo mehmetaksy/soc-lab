@@ -1,10 +1,15 @@
 CERTS := wazuh/config/wazuh_indexer_ssl_certs/root-ca.pem
 
-.PHONY: up down certs test-pipeline
+.PHONY: up up-hardened down certs test-pipeline
 
 ## Start the lab and wait until the indexer and dashboard are ready.
 up: .env $(CERTS)
 	docker compose up -d --build
+	./scripts/wait-healthy.sh
+
+## Same lab with every fix enabled (safe SQL, upload allowlist, no PHP in uploads).
+up-hardened: .env $(CERTS)
+	HARDENED=1 docker compose up -d --build
 	./scripts/wait-healthy.sh
 
 ## Stop the lab (data volumes are kept; use `docker compose down -v` to wipe them).
