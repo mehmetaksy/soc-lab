@@ -66,3 +66,24 @@
 ### sigma check ve MITRE verisi (🐞)
 - `sigma check` MITRE ATT&CK verisini HTTPS ile indiriyor; macOS Python'da sistem CA paketi yok → `CERTIFICATE_VERIFY_FAILED`. Çözüm: `SSL_CERT_FILE`'ı certifi paketine yönlendirmek (Makefile `lint-sigma`).
 - Eski `count() by` agregasyon sözdizimi kaldırılmış; modern Sigma `correlation` (event_count) kullanılıyor.
+
+## Task 5: SSH brute force ve başarılı giriş (en çok ders çıkan görev)
+
+### Canlı daemon ≠ wazuh-logtest korelasyonda (🐞, en kritik)
+- **Belirti:** `if_sid 5715` + `if_matched_sid 5763` + `same_source_ip` kuralı `wazuh-logtest`'te tetikleniyor ama çalışan daemon'da HİÇ tetiklenmiyor.
+- **Kök neden:** Çalışan analysisd, `if_sid` + `if_matched_sid` + `same_source_ip` üçlüsünü doğru korele etmiyor. `if_sid`'siz saf frequency korelasyonu (`if_matched_sid` + `same_source_ip`) VE `if_group`/`if_matched_group` + `same_source_ip` ise çalışıyor (built-in 40112 bunu kullanıyor). logtest basitleştirilmiş motorla çalıştığı için farkı gizliyor.
+- **Ders:** Korelasyon kurallarını her zaman çalışan daemon'da (alerts.json) doğrula, yalnızca logtest'e güvenme.
+
+### Built-in 40112'yi yeniden keşfetmek
+- Başarısızlık-sonrası-başarı (aynı kaynak) tespiti Wazuh'ta zaten var: **40112** (`if_group authentication_success` + `if_matched_group authentication_failures` + `same_source_ip`). Ama eşiksiz — tek başarısızlıkta tetiklenir, meşru yazım hatasını yakalar.
+- Çözüm: 40112'nin çocuğu + kendi brute-force kuralım 100123'e (`same_source_ip` ile 8 başarısızlık) `if_matched_sid` + `same_source_ip`. Böylece yalnızca gerçek brute force sonrası başarı yakalanır.
+- Başarı olayı, aynı kaynaktan önceki başarısızlıklar varsa temel 5715 yerine composite (40112/100120) kuralını tetikler. Bu yüzden "temiz giriş" testi (`test_ssh_login_is_ingested`) saldırgandan değil, temiz bir host'tan (workstation) çalıştırılmalı.
+
+### frequency semantiği
+- `if_group`/`if_matched_group` korelasyon kuralında `frequency`, EŞLEŞEN grubun sayısı değil, KURALIN KENDİSİNİN kaç kez tetiklendiğidir. Başarı tek olduğundan `frequency=8` kuralı hiç tetiklemez. Eşik için ayrı bir frequency kuralı (100123) gerekti.
+
+### Diğer
+- **rsyslog** tekrarlı satırları "message repeated N times" olarak birleştiriyor; `$RepeatedMsgReduction off` ile her deneme ayrı loglanıyor (brute-force hacmi gizlenmesin).
+- **hydra -t 1** (sıralı): paralel (`-t 4`) tarama, başarı olayının başarısızlıklardan önce işlenmesine yol açıp korelasyonu bozabiliyor.
+- **Başarısız SSH girişi** bu Wazuh sürümünde 5716 değil **5760**; brute force **5763**.
+- **Sigma:** korelasyon `type: temporal_ordered`; taktik etiketi `attack.credential-access` (alt çizgi değil tire).

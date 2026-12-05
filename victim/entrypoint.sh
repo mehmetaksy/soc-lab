@@ -14,6 +14,8 @@ echo "${LAB_SSH_USER}:${LAB_SSH_PASSWORD}" | chpasswd
 # Web stack. HARDENED=1 selects the safe nginx config and the app's safe code paths.
 if [[ "${HARDENED:-0}" == "1" ]]; then
   ln -sf /etc/nginx/lab/hardened.conf /etc/nginx/sites-enabled/lab.conf
+  # Hardened SSH: keys only, no password guessing possible.
+  sed -i "s/^PasswordAuthentication .*/PasswordAuthentication no/" /etc/ssh/sshd_config
 else
   ln -sf /etc/nginx/lab/vulnerable.conf /etc/nginx/sites-enabled/lab.conf
 fi
@@ -32,6 +34,9 @@ touch /var/log/suricata/eve.json
 suricata -D -c /etc/suricata/suricata.yaml -i eth0 >/var/log/suricata/stdout.log 2>&1 || \
   echo "WARN: suricata failed to start (see /var/log/suricata/stdout.log)"
 
+# Log every auth attempt distinctly (rsyslog collapses repeats into
+# "message repeated N times", which hides brute-force volume from Wazuh).
+echo '\$RepeatedMsgReduction off' > /etc/rsyslog.d/00-lab-no-dedup.conf
 touch /var/log/auth.log
 chown syslog:adm /var/log/auth.log
 rsyslogd

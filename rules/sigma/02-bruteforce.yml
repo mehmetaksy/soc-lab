@@ -1,0 +1,59 @@
+title: SSH authentication failure
+id: 9b2d4e60-1a73-4c22-8f10-2d0e5b2a0010
+status: experimental
+description: Base rule matching a failed SSH password authentication (used by the brute-force correlation).
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+author: Mehmet Izzet Aksoy
+date: 2026/12/05
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    - Failed password for
+  condition: selection
+level: low
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+---
+title: SSH successful login
+id: 9b2d4e60-1a73-4c22-8f10-2d0e5b2a0011
+status: experimental
+description: Base rule matching a successful SSH password authentication.
+author: Mehmet Izzet Aksoy
+date: 2026/12/05
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    - Accepted password for
+  condition: selection
+level: low
+tags:
+  - attack.t1078
+---
+title: Successful SSH login after brute force from the same source
+id: 9b2d4e60-1a73-4c22-8f10-2d0e5b2a0012
+status: experimental
+description: >
+  A successful SSH login from a source that produced many failed logins just
+  before (>=8 in the window). Parallel to Wazuh rule 100120.
+correlation:
+  type: temporal_ordered
+  rules:
+    - 9b2d4e60-1a73-4c22-8f10-2d0e5b2a0010   # failures
+    - 9b2d4e60-1a73-4c22-8f10-2d0e5b2a0011   # then a success
+  group-by:
+    - src_ip
+  timespan: 5m
+  condition:
+    gte: 8
+    field: 9b2d4e60-1a73-4c22-8f10-2d0e5b2a0010
+level: high
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+  - attack.t1078

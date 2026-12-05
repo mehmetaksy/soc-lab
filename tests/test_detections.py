@@ -10,3 +10,16 @@ def test_scenario_01_recon() -> None:
     alerts = search_alerts("100110", since)
     assert alerts
     assert "T1046" in alerts[0]["rule"]["mitre"]["id"]
+
+
+def test_scenario_02_bruteforce_success() -> None:
+    since = now_utc()
+    run_attack("02-bruteforce.sh")
+    assert search_alerts("100120", since)
+
+
+def test_scenario_02_typo_no_alert() -> None:
+    since = now_utc()
+    run_attack("02-typo.sh", service="workstation")  # 2 wrong + 1 correct, legit user
+    assert search_alerts("5715", since)
+    assert search_alerts("100120", since, timeout_s=30) == []

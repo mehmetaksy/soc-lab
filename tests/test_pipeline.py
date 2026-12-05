@@ -41,6 +41,9 @@ def test_manager_has_internet_for_enrichment() -> None:
 
 def test_ssh_login_is_ingested() -> None:
     since = now_utc()
-    run_attack("00-ssh-login.sh")
+    # From the workstation (a clean host): the attacker accumulates auth
+    # failures during the brute-force scenario, so a login from it would fire
+    # the higher "login after brute force" rule instead of a plain 5715.
+    run_attack("00-ssh-login.sh", service="workstation")
     alerts = search_alerts("5715", since)
     assert alerts and alerts[0]["agent"]["name"] == "victim"

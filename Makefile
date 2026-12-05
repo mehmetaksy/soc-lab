@@ -1,6 +1,6 @@
 CERTS := wazuh/config/wazuh_indexer_ssl_certs/root-ca.pem
 
-.PHONY: up up-hardened down certs test-pipeline test-detections lint-sigma
+.PHONY: up up-hardened down certs test-pipeline test-detections test-hardening lint-sigma
 
 ## Start the lab and wait until the indexer and dashboard are ready.
 up: .env $(CERTS)
@@ -30,6 +30,10 @@ test-pipeline:
 ## Run the attack->detection scenario tests (lab must be up).
 test-detections:
 	.venv/bin/pytest tests/test_detections.py -v
+
+## Run the hardening tests (lab must be up via `make up-hardened`).
+test-hardening:
+	.venv/bin/pytest tests/test_hardening.py -v -m hardened
 
 ## Check the Sigma rules parse and validate.
 ## SSL_CERT_FILE points sigma's MITRE ATT&CK validator at certifi's CA bundle
