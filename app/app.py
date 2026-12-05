@@ -60,10 +60,13 @@ def create_app(
 
     @app.route("/login", methods=["GET", "POST"])
     def login() -> ResponseReturnValue:
-        if request.method == "GET":
+        # Credentials come from the POST form, or from GET query params when present
+        # (so a scanner like sqlmap can probe /login?username=..&password=..).
+        if request.method == "GET" and not request.args.get("username"):
             return render_template("login.html", error=None)
-        username = request.form.get("username", "")
-        password = request.form.get("password", "")
+        source = request.form if request.method == "POST" else request.args
+        username = source.get("username", "")
+        password = source.get("password", "")
         if db.check_login(username, password, hardened):
             session["user"] = username
             return redirect(url_for("home"))

@@ -42,3 +42,14 @@ def test_hardened_allowlist_resists_tricks() -> None:
 def test_upload_requires_login(client: FlaskClient) -> None:
     r = client.get("/upload")
     assert r.status_code == 302 and "/login" in r.headers["Location"]
+
+
+def test_login_get_params_processed(client: FlaskClient) -> None:
+    # GET with credentials runs the login check (used by the sqlmap scan).
+    r = client.get(f"/login?username=admin&password={ADMIN_PASSWORD}")
+    assert r.status_code == 302
+
+
+def test_login_get_sqli_bypass_when_vulnerable(client: FlaskClient) -> None:
+    r = client.get("/login?username=admin%27%20--&password=x")
+    assert r.status_code == 302

@@ -87,3 +87,19 @@
 - **hydra -t 1** (sıralı): paralel (`-t 4`) tarama, başarı olayının başarısızlıklardan önce işlenmesine yol açıp korelasyonu bozabiliyor.
 - **Başarısız SSH girişi** bu Wazuh sürümünde 5716 değil **5760**; brute force **5763**.
 - **Sigma:** korelasyon `type: temporal_ordered`; taktik etiketi `attack.credential-access` (alt çizgi değil tire).
+
+## Task 6: SQL injection (sqlmap) → MVP
+
+### sqlmap 401'de duruyor (🐞)
+- **Belirti:** `/login` baseline isteği 401 (geçersiz kimlik) dönünce sqlmap "not authorized (401)" deyip HİÇ payload göndermeden duruyor; access log'a tek satır düşüyor.
+- **Çözüm:** `sqlmap ... --ignore-code 401`. Sonra 847 istek gönderdi; 100130 (737) ve 100131 (106) tetiklendi.
+
+### Web access log tespitinin sınırı
+- Wazuh web-accesslog decoder'ı yalnızca method, URL, status, srcip çıkarır; **User-Agent'ı decode etmez** → UA'yı `<match>sqlmap</match>` ile yakaladım (parent 31100'ün çocuğu).
+- **POST body loglanmaz.** sqlmap GET kullandığı için payload URL'de görünür; gerçek bir form POST injection'ı access log'da yalnızca `POST /login 200` olur. Bu yüzden tespit imza değil davranış (UA + hacim) tabanlı — rapor ve ❓ bunu vurguluyor.
+
+### GET parametreli login
+- sqlmap'in GET taraması için `/login` GET query parametrelerini de işliyor (app/app.py); `test_login_get_params_processed` + `test_login_get_sqli_bypass_when_vulnerable` eklendi.
+
+### Sigma
+- `logsource: category: webserver`; alanlar `c-useragent`, `c-ip`; taktik etiketi `attack.initial-access` (tire).

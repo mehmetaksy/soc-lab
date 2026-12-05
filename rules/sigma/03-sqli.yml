@@ -1,0 +1,40 @@
+title: sqlmap User-Agent in web request
+id: c4e1a9f0-2b65-4d33-9a21-3e0f6c3b0030
+status: experimental
+description: A web request carrying sqlmap's User-Agent. Parallel to Wazuh rule 100130.
+references:
+  - https://attack.mitre.org/techniques/T1190/
+author: Mehmet Izzet Aksoy
+date: 2026/12/05
+logsource:
+  category: webserver
+detection:
+  selection:
+    c-useragent|contains: sqlmap
+  condition: selection
+falsepositives:
+  - Authorized web application scanning
+level: medium
+tags:
+  - attack.initial-access
+  - attack.t1190
+---
+title: SQL injection scan - burst of sqlmap requests from one source
+id: c4e1a9f0-2b65-4d33-9a21-3e0f6c3b0031
+status: experimental
+description: Many sqlmap requests from one source IP in a short window. Parallel to Wazuh rule 100131.
+author: Mehmet Izzet Aksoy
+date: 2026/12/05
+correlation:
+  type: event_count
+  rules:
+    - c4e1a9f0-2b65-4d33-9a21-3e0f6c3b0030
+  group-by:
+    - c-ip
+  timespan: 2m
+  condition:
+    gte: 8
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1190

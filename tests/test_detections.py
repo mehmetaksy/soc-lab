@@ -23,3 +23,9 @@ def test_scenario_02_typo_no_alert() -> None:
     run_attack("02-typo.sh", service="workstation")  # 2 wrong + 1 correct, legit user
     assert search_alerts("5715", since)
     assert search_alerts("100120", since, timeout_s=30) == []
+
+
+def test_scenario_03_sqli() -> None:
+    since = now_utc()
+    run_attack("03-sqli.sh")
+    assert search_alerts("100131", since)
