@@ -39,7 +39,9 @@ ve kasıtlı olarak zafiyetli bir kurban host. Her saldırı senaryosu gerçekte
 
 ## Hızlı başlangıç
 
-Gereksinim: Docker Desktop (Apple Silicon/arm64), ~10 GB boş disk, Python 3.13.
+Gereksinim: Docker Desktop (macOS, Windows + WSL2 veya Linux), ~10 GB boş disk, Python 3.13.
+Apple Silicon/arm64 üzerinde geliştirilip test edildi; imajlar çok mimarili
+(amd64/arm64) olduğu için amd64 Windows/Linux üzerinde de çalışır.
 
 ```bash
 cp .env.example .env          # lab test kimlik bilgileri
