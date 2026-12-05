@@ -1,7 +1,11 @@
 """Attack -> detection tests: run an attack in the lab, expect a specific Wazuh alert."""
 
-from lab import now_utc, run_attack
+from pathlib import Path
+
+from lab import now_utc, run_attack, wait_for_file
 from wazuh_client import search_alerts
+
+REPO = Path(__file__).resolve().parent.parent
 
 
 def test_scenario_01_recon() -> None:
@@ -42,3 +46,10 @@ def test_scenario_04_image_upload_no_alert() -> None:
     run_attack("04-image-upload.sh")
     assert search_alerts("554", since)
     assert search_alerts("100140", since, timeout_s=30) == []
+
+
+def test_enricher_writes_report_for_bruteforce() -> None:
+    since = now_utc()
+    run_attack("02-bruteforce.sh")
+    assert search_alerts("100120", since)
+    assert wait_for_file(REPO / "reports/auto", "*-100120.md", newer_than=since, timeout_s=120)

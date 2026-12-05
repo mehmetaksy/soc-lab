@@ -20,3 +20,20 @@ def run_attack(
         ["docker", "compose", "exec", "-T", service, "bash", f"/attacks/{script}", *args],
         cwd=LAB_DIR, capture_output=True, text=True, check=check, timeout=300,
     )
+
+
+def wait_for_file(
+    directory: Path, pattern: str, newer_than: datetime, timeout_s: int = 60
+) -> Path | None:
+    """Return the first file matching `pattern` in `directory` with an mtime at or
+    after `newer_than`, polling until `timeout_s`; None if none appears in time."""
+    import time
+
+    deadline = time.monotonic() + timeout_s
+    cutoff = newer_than.timestamp()
+    while time.monotonic() < deadline:
+        for f in sorted(directory.glob(pattern)):
+            if f.stat().st_mtime >= cutoff - 1:
+                return f
+        time.sleep(2)
+    return None

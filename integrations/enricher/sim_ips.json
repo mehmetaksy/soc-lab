@@ -1,0 +1,11 @@
+{
+  "_comment": "SIMULATION ONLY. Lab container IPs are private and reveal nothing useful, so for the demo the attacker's lab IP is mapped to a well-known public Tor exit node IP. No real personal data is ever sent to the external API. Adjust the lab IP to match your attacker container if needed.",
+  "172.18.0.2": "185.220.101.1",
+  "172.19.0.2": "185.220.101.1",
+  "172.20.0.2": "185.220.101.1",
+  "172.21.0.4": "185.220.101.1",
+  "172.22.0.4": "185.220.101.1",
+  "172.23.0.6": "185.220.101.1",
+  "172.24.0.5": "185.220.101.1",
+  "172.24.0.6": "185.220.101.1"
+}

