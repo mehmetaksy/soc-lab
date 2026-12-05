@@ -16,3 +16,9 @@ def test_bruteforce_fails_when_hardened() -> None:
 def test_sqli_bypass_fails_when_hardened() -> None:
     r = run_attack("03-sqli.sh", "--verify-bypass", check=False)
     assert "BYPASS_OK" not in r.stdout
+
+
+@pytest.mark.hardened
+def test_webshell_fails_when_hardened() -> None:
+    r = run_attack("04-webshell.sh", check=False)
+    assert "uid=" not in r.stdout

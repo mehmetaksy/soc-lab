@@ -103,3 +103,16 @@
 
 ### Sigma
 - `logsource: category: webserver`; alanlar `c-useragent`, `c-ip`; taktik etiketi `attack.initial-access` (tire).
+
+## Task 7: Web shell ve FIM
+
+### Kural alan sözdizimi (🐞)
+- `<field name="file">` OS_Regex alternation `(php|phtml)` desteklemez → "Syntax error on tag 'file'". Çözüm: `type="pcre2"`.
+- `url` STATİK bir alan; `<field name="url" type="pcre2">` → "Field 'url' is static". Çözüm: `<regex type="pcre2">` ile tam loga eşlemek.
+
+### FIM reprodüksiyonu
+- Realtime FIM: yeni dosya → 554, değişen → 550, aynı içerik → alarm yok. Testler tekrar çalıştığından sabit ad (shell.php) ikinci koşuda 550 veriyordu. Çözüm: saldırı scriptleri **benzersiz dosya adı** (`shell-$$-$RANDOM.php`) kullanıyor → her koşuda 554.
+- FIM olaylarında `srcip` yok → web shell yükleme (100140) ile kullanım (100141) korelasyonu `same_source_ip` ile değil, olay sırasıyla (`if_sid 100141` + `if_matched_sid 100140`, same-source yok — canlıda çalışan desen).
+
+### Çift sinyal korelasyonu
+- Yalnızca FIM ya da yalnızca web log tek başına zayıf; yükleme→kullanım korelasyonu (100142, seviye 14) yüksek güvenli sinyal. Meşru .png yüklemesi 554'ü tetikler ama uzantı şartı nedeniyle 100140'ı tetiklemez.

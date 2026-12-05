@@ -1,0 +1,39 @@
+title: Executable file dropped in the web upload directory
+id: d5f2b0a1-3c76-4e44-ab32-4f1a7d4c0040
+status: experimental
+description: A script file (php/phtml/py/sh/pl) was created in the web upload dir. Parallel to Wazuh rule 100140.
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
+author: Mehmet Izzet Aksoy
+date: 2026/12/05
+logsource:
+  category: file_event
+  product: linux
+detection:
+  selection:
+    TargetFilename|startswith: /srv/app/uploads/
+    TargetFilename|re: \.(php|phtml|php5|py|sh|pl)$
+  condition: selection
+falsepositives:
+  - Legitimate deployment of server-side scripts into the upload path (should not happen)
+level: high
+tags:
+  - attack.persistence
+  - attack.t1505.003
+---
+title: Request to an uploaded script with a command parameter
+id: d5f2b0a1-3c76-4e44-ab32-4f1a7d4c0041
+status: experimental
+description: A web request to a .php under /uploads/ carrying a cmd= parameter (web shell use). Parallel to Wazuh rule 100141.
+author: Mehmet Izzet Aksoy
+date: 2026/12/05
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-query|re: /uploads/\S+\.php\?\S*cmd=
+  condition: selection
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.004

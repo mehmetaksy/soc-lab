@@ -1,0 +1,44 @@
+<!--
+  Scenario 4 — web shell upload and use.
+  100140: FIM reports an executable-extension file added/changed under the web
+          upload dir (a dropped web shell). Built on syscheck rules 554/550.
+  100141: a web request to a .php under /uploads/ carrying a cmd= parameter
+          (web shell invocation). Built on the web access parent 31100.
+  100142: 100140 (shell dropped) followed by 100141 (shell used) = confirmed web
+          shell. FIM events have no srcip, so these are correlated by sequence,
+          not by same_source_ip.
+  Filename 99xx so it loads after built-in syscheck (0015) and web (0245) rules.
+  MITRE T1505.003 (web shell) and T1059.004 (command execution).
+-->
+<group name="soc_lab,web,attack,">
+  <rule id="100140" level="10">
+    <if_sid>554,550</if_sid>
+    <field name="file" type="pcre2">/srv/app/uploads/.+\.(php|phtml|php5|py|sh|pl)$</field>
+    <description>Executable file dropped in the web upload directory: $(file)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>web_shell,</group>
+  </rule>
+
+  <rule id="100141" level="10">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">/uploads/\S+\.php\?\S*cmd=</regex>
+    <description>Request to an uploaded script with a cmd= parameter (web shell use)</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+    <group>web_shell,</group>
+  </rule>
+
+  <rule id="100142" level="14" timeframe="600">
+    <if_sid>100141</if_sid>
+    <if_matched_sid>100140</if_matched_sid>
+    <description>Web shell confirmed: executable uploaded then invoked with a command</description>
+    <mitre>
+      <id>T1505.003</id>
+      <id>T1059.004</id>
+    </mitre>
+    <group>web_shell,attack,</group>
+  </rule>
+</group>

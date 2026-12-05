@@ -29,3 +29,16 @@ def test_scenario_03_sqli() -> None:
     since = now_utc()
     run_attack("03-sqli.sh")
     assert search_alerts("100131", since)
+
+
+def test_scenario_04_webshell() -> None:
+    since = now_utc()
+    run_attack("04-webshell.sh")
+    assert search_alerts("100142", since)
+
+
+def test_scenario_04_image_upload_no_alert() -> None:
+    since = now_utc()
+    run_attack("04-image-upload.sh")
+    assert search_alerts("554", since)
+    assert search_alerts("100140", since, timeout_s=30) == []
