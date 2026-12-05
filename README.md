@@ -58,15 +58,31 @@ make down                     # durdur
 
 ## Senaryolar
 
-| # | Senaryo | Saldırı | Tespit (Wazuh) | MITRE |
-|---|---------|---------|----------------|-------|
-| 1 | Ağ keşfi | `nmap -sS -sV` | 100110 — tek kaynaktan çok sayıda Suricata alarmı | T1046 |
-| 2 | SSH brute force + başarılı giriş | `hydra` | 100120 — brute force sonrası aynı kaynaktan başarılı giriş | T1110.001, T1078 |
-| 3 | SQL injection | `sqlmap` | 100130/100131 — sqlmap User-Agent ve istek patlaması | T1190 |
+| # | Senaryo | Saldırı | Tespit (Wazuh) | MITRE | Rapor |
+|---|---------|---------|----------------|-------|-------|
+| 1 | Ağ keşfi | `nmap -sS -sV` | 100110 — tek kaynaktan çok sayıda Suricata alarmı | T1046 | [01-recon.md](reports/01-recon.md) |
+| 2 | SSH brute force + başarılı giriş | `hydra` | 100120 — brute force sonrası aynı kaynaktan başarılı giriş | T1110.001, T1078 | [02-bruteforce.md](reports/02-bruteforce.md) |
+| 3 | SQL injection | `sqlmap` | 100130/100131 — sqlmap User-Agent ve istek patlaması | T1190 | [03-sqli.md](reports/03-sqli.md) |
+| 4 | Web shell yükleme + kullanım | upload + `curl ?cmd=` | 100140/100141/100142 — FIM + erişim logu korelasyonu | T1505.003, T1059.004 | [04-webshell.md](reports/04-webshell.md) |
 
-Her senaryonun kuralı `rules/wazuh/`, paralel Sigma kuralı `rules/sigma/`, olay raporu
-`reports/` altında. Tespitler `tests/test_detections.py` ile kanıtlanır; sertleştirilmiş
-modda saldırıların başarısız olduğu `tests/test_hardening.py` ile doğrulanır.
+Tabloda rapor sütunu olay raporuna linklidir. Her senaryonun kuralı `rules/wazuh/`
+(99xx, built-in'lerden sonra yüklenir), paralel Sigma kuralı `rules/sigma/` altında.
+Tespitler `tests/test_detections.py` ile kanıtlanır; sertleştirilmiş modda saldırıların
+başarısız olduğu `tests/test_hardening.py` ile doğrulanır.
+
+## Alarm zenginleştirme
+
+Seviye ≥ 12 korelasyon alarmları (100120, 100131, 100142) bir Wazuh integration'ı
+tetikler (`integrations/enricher/`): kaynak IP'yi tehdit istihbaratıyla (ip-api.com,
+cybermcp'den taşındı) zenginleştirip `reports/auto/<zaman>-<kural>.md` Markdown raporu
+yazar. **Fail-open:** alarm akışı asla bloklanmaz. **Gizlilik:** özel/iç IP'ler dış
+API'ye hiç gönderilmez; lab'da yalnızca `sim_ips.json`'daki simüle public Tor IP'si
+sorgulanır (aşağıya bk.).
+
+> **Simülasyon notu.** Lab container IP'leri özeldir (172.x) ve dışarıda anlam taşımaz.
+> Zenginleştirmeyi göstermek için `sim_ips.json`, saldırgan lab IP'sini bilinen bir
+> public Tor çıkış düğümü IP'siyle **simülasyon olarak** eşler. Gerçek kişisel veri
+> dışarı çıkmaz.
 
 ## Dizin yapısı
 
@@ -100,6 +116,19 @@ tarafının (saldırıyı çalıştırma) aynı tekrarlanabilir ortamda buluştu
 3. **Hem kırmak hem düzeltmek.** Aynı kod tabanı hem zafiyetli hem sertleştirilmiş
    modda çalışır; saldırının önce başarılı sonra başarısız olduğunu görmek, düzeltmenin
    neden işe yaradığını somutlaştırıyor.
+
+## Gelecek çalışmalar
+
+- **Active response (otomatik müdahale).** 100120 gibi yüksek güvenli bir alarmda
+  saldırgan IP'sini `firewall-drop` ile otomatik engellemek. Planlandı ama MVP'de
+  devre dışı: otomatik engelleme, aynı alarmı tetikleyen diğer test senaryolarını
+  (saldırgandan koşan SQLi/web shell) etkilediği için test paketini kararsızlaştırıyor.
+  Güvenli uygulaması, müdahaleyi ayrı/izole bir kurala bağlamayı gerektirir.
+- **POST tabanlı SQLi ve WAF.** Access log POST body'yi loglamadığından (bk. rapor 03),
+  uygulama seviyesi loglama veya ModSecurity gibi bir WAF'ın loglarını Wazuh'a beslemek.
+- **Düşük-ve-yavaş saldırılar.** Zamana yayılmış tarama/brute-force için daha uzun
+  pencereli ek korelasyon kuralları.
+- **Çok-node / üretim yapılandırması** ve dashboard'da özel panolar.
 
 ## Lisans / atıf
 
