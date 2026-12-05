@@ -14,3 +14,6 @@ wazuh/config/wazuh_indexer_ssl_certs/*.key
 # Local tooling
 .superpowers/
 .DS_Store
+
+# Enricher runtime output (generated at analysis time; keep only the dir)
+reports/auto/*.md
