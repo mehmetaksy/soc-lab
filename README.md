@@ -1,5 +1,7 @@
 # SOC Lab — Wazuh ile Purple-Team Tespit Laboratuvarı
 
+**🇹🇷 Türkçe** · [🇬🇧 English](README.en.md)
+
 İzole bir Docker ağında kurulu, tek-node bir [Wazuh](https://wazuh.com) SIEM yığını
 ve kasıtlı olarak zafiyetli bir kurban host. Her saldırı senaryosu gerçekten
 çalıştırılır, Wazuh'ta özel bir korelasyon kuralıyla tespit edilir ve bir testle
